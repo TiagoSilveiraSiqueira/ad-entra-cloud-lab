@@ -8,25 +8,27 @@ permissions:
   contents: read
 
 jobs:
-  identity:
-    strategy:
-      matrix:
-        include:
-          - os: windows-latest
-            shell: powershell
-            engine: Windows PowerShell 5.1
-          - os: ubuntu-latest
-            shell: pwsh
-            engine: PowerShell 7
-    runs-on: ${{ matrix.os }}
-    name: Identity - ${{ matrix.engine }}
+  identity_windows:
+    runs-on: windows-latest
+    name: Identity - Windows PowerShell 5.1
     steps:
       - uses: actions/checkout@v4
       - name: Run synthetic snapshot checks
-        shell: ${{ matrix.shell }}
+        shell: powershell
         run: ./tests/Test-IdentitySnapshot.Tests.ps1
       - name: Reproduce the fictional review
-        shell: ${{ matrix.shell }}
+        shell: powershell
+        run: ./scripts/Test-IdentitySnapshot.ps1 -SnapshotPath ./samples/identity-snapshot.example.json -PolicyPath ./samples/review-policy.example.json
+  identity_pwsh:
+    runs-on: ubuntu-latest
+    name: Identity - PowerShell 7
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run synthetic snapshot checks
+        shell: pwsh
+        run: ./tests/Test-IdentitySnapshot.Tests.ps1
+      - name: Reproduce the fictional review
+        shell: pwsh
         run: ./scripts/Test-IdentitySnapshot.ps1 -SnapshotPath ./samples/identity-snapshot.example.json -PolicyPath ./samples/review-policy.example.json
   cloud:
     runs-on: ubuntu-latest
