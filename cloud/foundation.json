@@ -1,0 +1,185 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "_generator": {
+      "name": "bicep",
+      "version": "0.49.2.45890",
+      "templateHash": "6942337508905712122"
+    }
+  },
+  "parameters": {
+    "location": {
+      "type": "string",
+      "defaultValue": "[resourceGroup().location]",
+      "metadata": {
+        "description": "Região a revisar no planejamento; por padrão, usa a região do resource group de um eventual contexto autorizado."
+      }
+    },
+    "virtualNetworkName": {
+      "type": "string",
+      "defaultValue": "vnet-identity-lab",
+      "minLength": 1,
+      "maxLength": 64,
+      "metadata": {
+        "description": "Nome fictício da VNet. Não identifica uma rede existente."
+      }
+    },
+    "networkSecurityGroupName": {
+      "type": "string",
+      "defaultValue": "nsg-identity-lab",
+      "minLength": 1,
+      "maxLength": 64,
+      "metadata": {
+        "description": "Nome fictício do NSG associado à única subnet do exemplo."
+      }
+    },
+    "subnetName": {
+      "type": "string",
+      "defaultValue": "workload-lab",
+      "minLength": 1,
+      "maxLength": 64,
+      "metadata": {
+        "description": "Nome fictício da subnet; não declara função de produção."
+      }
+    },
+    "virtualNetworkAddressPrefix": {
+      "type": "string",
+      "defaultValue": "10.42.0.0/16",
+      "minLength": 9,
+      "maxLength": 18,
+      "metadata": {
+        "description": "CIDR IPv4 privado RFC1918 proposto. Revisar sobreposição, roteamento e plano de endereçamento antes de qualquer implantação autorizada."
+      }
+    },
+    "subnetAddressPrefix": {
+      "type": "string",
+      "defaultValue": "10.42.1.0/24",
+      "minLength": 9,
+      "maxLength": 18,
+      "metadata": {
+        "description": "CIDR IPv4 privado RFC1918 da subnet, contido na VNet proposta. O tipo string não valida semanticamente o CIDR."
+      }
+    },
+    "owner": {
+      "type": "string",
+      "defaultValue": "fictional-owner",
+      "minLength": 1,
+      "maxLength": 128,
+      "metadata": {
+        "description": "Identificador de responsabilidade fictício para governança. Não inserir dados pessoais ou internos em exemplos públicos."
+      }
+    },
+    "environment": {
+      "type": "string",
+      "defaultValue": "lab",
+      "allowedValues": [
+        "lab",
+        "sandbox"
+      ],
+      "metadata": {
+        "description": "Ambiente didático permitido. Estes valores não declaram prontidão para produção."
+      }
+    },
+    "costCenter": {
+      "type": "string",
+      "defaultValue": "CC-LAB-001",
+      "minLength": 1,
+      "maxLength": 64,
+      "metadata": {
+        "description": "Centro de custo fictício para demonstrar rastreabilidade; não é valor financeiro."
+      }
+    }
+  },
+  "variables": {
+    "governanceTags": {
+      "owner": "[parameters('owner')]",
+      "environment": "[parameters('environment')]",
+      "costCenter": "[parameters('costCenter')]"
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Network/networkSecurityGroups",
+      "apiVersion": "2024-05-01",
+      "name": "[parameters('networkSecurityGroupName')]",
+      "location": "[parameters('location')]",
+      "tags": "[variables('governanceTags')]",
+      "properties": {
+        "securityRules": [
+          {
+            "name": "Deny-Internet-Inbound",
+            "properties": {
+              "description": "Lab: bloquear origem Internet no sentido inbound. Revisar fluxos e regras padrão separadamente.",
+              "priority": 100,
+              "direction": "Inbound",
+              "access": "Deny",
+              "protocol": "*",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "Internet",
+              "destinationAddressPrefix": "*"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Network/virtualNetworks",
+      "apiVersion": "2024-05-01",
+      "name": "[parameters('virtualNetworkName')]",
+      "location": "[parameters('location')]",
+      "tags": "[variables('governanceTags')]",
+      "properties": {
+        "addressSpace": {
+          "addressPrefixes": [
+            "[parameters('virtualNetworkAddressPrefix')]"
+          ]
+        },
+        "subnets": [
+          {
+            "name": "[parameters('subnetName')]",
+            "properties": {
+              "addressPrefix": "[parameters('subnetAddressPrefix')]",
+              "networkSecurityGroup": {
+                "id": "[resourceId('Microsoft.Network/networkSecurityGroups', parameters('networkSecurityGroupName'))]"
+              }
+            }
+          }
+        ]
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/networkSecurityGroups', parameters('networkSecurityGroupName'))]"
+      ]
+    }
+  ],
+  "outputs": {
+    "virtualNetworkId": {
+      "type": "string",
+      "value": "[resourceId('Microsoft.Network/virtualNetworks', parameters('virtualNetworkName'))]"
+    },
+    "networkSecurityGroupId": {
+      "type": "string",
+      "value": "[resourceId('Microsoft.Network/networkSecurityGroups', parameters('networkSecurityGroupName'))]"
+    },
+    "subnetId": {
+      "type": "string",
+      "value": "[format('{0}/subnets/{1}', resourceId('Microsoft.Network/virtualNetworks', parameters('virtualNetworkName')), parameters('subnetName'))]"
+    },
+    "region": {
+      "type": "string",
+      "value": "[parameters('location')]"
+    },
+    "privateAddressPlan": {
+      "type": "object",
+      "value": {
+        "virtualNetwork": "[parameters('virtualNetworkAddressPrefix')]",
+        "subnet": "[parameters('subnetAddressPrefix')]"
+      }
+    },
+    "appliedTags": {
+      "type": "object",
+      "value": "[variables('governanceTags')]"
+    }
+  }
+}

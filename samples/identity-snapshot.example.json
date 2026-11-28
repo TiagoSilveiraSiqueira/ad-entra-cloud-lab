@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "snapshot_id": "S-001",
+  "domain": "lab.example.test",
+  "controllers": ["DC-A", "DC-B"],
+  "accounts": [
+    {"id": "U-001", "enabled": true, "last_logon_timestamp_days": 120},
+    {"id": "U-002", "enabled": false, "last_logon_timestamp_days": 180},
+    {"id": "U-003", "enabled": true},
+    {"id": "U-004", "enabled": true, "last_logon_timestamp_days": 90}
+  ],
+  "groups": [
+    {"id": "G-001", "members": ["U-001", "G-002"]},
+    {"id": "G-002", "members": ["U-003", "G-003"]},
+    {"id": "G-003", "members": ["G-002", "U-004"]},
+    {"id": "G-004", "members": ["U-002"]}
+  ],
+  "replication": [
+    {"id": "R-001", "source": "DC-A", "target": "DC-B", "failure_count": 1, "window_minutes": 60},
+    {"id": "R-002", "source": "DC-B", "target": "DC-A", "window_minutes": 60},
+    {"id": "R-003", "source": "DC-A", "target": "DC-B", "failure_count": 0, "window_minutes": 30}
+  ]
+}

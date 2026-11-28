@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "policy_id": "P-001",
+  "domain": "lab.example.test",
+  "replication": {
+    "required_window_minutes": 60,
+    "max_failure_count": 0
+  },
+  "inactive_enabled": {
+    "max_last_logon_timestamp_days": 90
+  },
+  "privileged_groups": ["G-001"]
+}

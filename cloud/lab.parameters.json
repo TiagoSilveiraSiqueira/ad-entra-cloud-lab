@@ -1,0 +1,33 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "location": {
+      "value": "brazilsouth"
+    },
+    "virtualNetworkName": {
+      "value": "vnet-identity-lab"
+    },
+    "networkSecurityGroupName": {
+      "value": "nsg-identity-lab"
+    },
+    "subnetName": {
+      "value": "workload-lab"
+    },
+    "virtualNetworkAddressPrefix": {
+      "value": "10.42.0.0/16"
+    },
+    "subnetAddressPrefix": {
+      "value": "10.42.1.0/24"
+    },
+    "owner": {
+      "value": "fictional-owner"
+    },
+    "environment": {
+      "value": "lab"
+    },
+    "costCenter": {
+      "value": "CC-LAB-001"
+    }
+  }
+}

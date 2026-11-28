@@ -1,0 +1,53 @@
+name: Identity and cloud lab checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  identity:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            shell: powershell
+            engine: Windows PowerShell 5.1
+          - os: ubuntu-latest
+            shell: pwsh
+            engine: PowerShell 7
+    runs-on: ${{ matrix.os }}
+    name: Identity - ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run synthetic snapshot checks
+        shell: ${{ matrix.shell }}
+        run: ./tests/Test-IdentitySnapshot.Tests.ps1
+      - name: Reproduce the fictional review
+        shell: ${{ matrix.shell }}
+        run: ./scripts/Test-IdentitySnapshot.ps1 -SnapshotPath ./samples/identity-snapshot.example.json -PolicyPath ./samples/review-policy.example.json
+  cloud:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.10', '3.13']
+    name: Cloud - Python ${{ matrix.python-version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Verify the pinned Microsoft compiler
+        run: |
+          curl --fail --silent --show-error --location https://github.com/Azure/bicep/releases/download/v0.49.2/bicep-linux-x64 --output "$RUNNER_TEMP/bicep"
+          echo "0ab9de90c2493f206f8281bae74f9ee2d5ed3605548dab1adf41fef185e1f7c5  $RUNNER_TEMP/bicep" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/bicep"
+          "$RUNNER_TEMP/bicep" --version
+      - name: Compile the fictional blueprint and parameters
+        run: |
+          "$RUNNER_TEMP/bicep" build cloud/foundation.bicep --no-restore --outfile cloud/foundation.json
+          "$RUNNER_TEMP/bicep" build-params cloud/lab.bicepparam --no-restore --outfile cloud/lab.parameters.json
+      - name: Check the compiled resources
+        run: python -m unittest discover -s tests -p 'test_cloud_template.py' -v
